@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Details - CineVerse</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .movie-header {
+            position: relative;
+            height: 60vh;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 50px 5%;
+        }
+        
+        .movie-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to top, var(--bg-dark) 0%, rgba(15,17,26,0.3) 100%);
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            gap: 40px;
+            align-items: flex-end;
+        }
+
+        .poster-wrapper {
+            width: 250px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            border: 2px solid var(--glass-border);
+            overflow: hidden;
+            transform: translateY(50px);
+        }
+
+        .poster-wrapper img {
+            width: 100%;
+            display: block;
+        }
+
+        .details-main h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .tags {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .tag.highlight {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(229, 9, 20, 0.1);
+        }
+
+        /* Theater Selection */
+        .booking-section {
+            padding: 80px 5% 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .filters {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: var(--glass-bg);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .filter-select {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            padding: 10px;
+            border-radius: 8px;
+            outline: none;
+        }
+        
+        .filter-select option {
+            background: var(--bg-dark);
+        }
+
+        .date-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .date-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            min-width: 80px;
+            transition: all 0.2s;
+        }
+
+        .date-card:hover, .date-card.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .date-month { font-size: 0.8rem; text-transform: uppercase; }
+        .date-day { font-size: 1.5rem; font-weight: bold; margin: 5px 0; }
+        .date-name { font-size: 0.8rem; color: #ddd; }
+
+        .theater-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .theater-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .theater-info h3 { margin-bottom: 5px; }
+        .theater-info p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px; }
+        
+        .amenities {
+            display: flex;
+            gap: 10px;
+            color: #4CAF50;
+            font-size: 0.8rem;
+        }
+
+        .showtimes {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            max-width: 60%;
+        }
+
+        .time-btn {
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .time-btn:hover {
+            background: var(--primary-color);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .time-btn small {
+            display: block;
+            font-size: 0.7rem;
+            color: #ccc;
+            margin-top: 2px;
+        }
+        
+        .time-btn.fast-filling { border-color: #ff9800; }
+        .time-btn.fast-filling:hover { background: #ff9800; box-shadow: 0 0 10px rgba(255, 152, 0, 0.5); }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar (Simplified) -->
+    <nav class="navbar scrolled">
+        <a href="index.html" class="logo"><i class="fa-solid fa-film"></i> CineVerse</a>
+        <div class="nav-links">
+            <span id="locationDisplay" style="color: var(--primary-color); font-weight: 600;"><i class="fa-solid fa-location-dot"></i> Chennai</span>
+            <a href="index.html" class="btn btn-outline">Back to Home</a>
+        </div>
+    </nav>
+
+    <!-- Movie Header -->
+    <header class="movie-header" id="movieHeader" style="background-image: url('https://images.unsplash.com/photo-1616530940355-351fabd9524b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');">
+        <div class="header-content">
+            <div class="poster-wrapper">
+                <img id="moviePoster" src="https://images.unsplash.com/photo-1616530940355-351fabd9524b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Movie Poster">
+            </div>
+            <div class="details-main">
+                <h1 id="movieTitle">Leo</h1>
+                <div class="tags">
+                    <span class="tag"><i class="fa-solid fa-star" style="color: #f5c518;"></i> 8.5/10</span>
+                    <span class="tag">Action, Thriller</span>
+                    <span class="tag">2h 44m</span>
+                    <span class="tag highlight">IMAX 2D</span>
+                    <span class="tag highlight">Tamil, Hindi, Telugu</span>
+                </div>
+                <p style="max-width: 600px; color: #ddd; line-height: 1.6;">Parthiban is a mild-mannered cafe owner in Kashmir, who fends off a gang of murderous thugs and gains attention from a drug cartel claiming he was once a part of them.</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Booking Section -->
+    <section class="booking-section">
+        
+        <div class="filters">
+            <select class="filter-select">
+                <option>Filter by Language</option>
+                <option>Tamil</option>
+                <option>Hindi</option>
+                <option>English</option>
+            </select>
+            <select class="filter-select">
+                <option>Filter by Format</option>
+                <option>2D</option>
+                <option>3D</option>
+                <option>IMAX</option>
+            </select>
+            <select class="filter-select">
+                <option>Price Range</option>
+                <option>₹100 - ₹200</option>
+                <option>₹201 - ₹400</option>
+                <option>Premium (₹400+)</option>
+            </select>
+        </div>
+
+        <h3 style="margin-bottom: 20px;">Select Date</h3>
+        <div class="date-selector">
+            <div class="date-card active">
+                <div class="date-month">OCT</div>
+                <div class="date-day">19</div>
+                <div class="date-name">THU</div>
+            </div>
+            <div class="date-card">
+                <div class="date-month">OCT</div>
+                <div class="date-day">20</div>
+                <div class="date-name">FRI</div>
+            </div>
+            <div class="date-card">
+                <div class="date-month">OCT</div>
+                <div class="date-day">21</div>
+                <div class="date-name">SAT</div>
+            </div>
+            <div class="date-card">
+                <div class="date-month">OCT</div>
+                <div class="date-day">22</div>
+                <div class="date-name">SUN</div>
+            </div>
+            <div class="date-card">
+                <div class="date-month">OCT</div>
+                <div class="date-day">23</div>
+                <div class="date-name">MON</div>
+            </div>
+        </div>
+
+        <h3 style="margin-bottom: 20px;">Available Theaters</h3>
+        <div class="theater-list">
+            
+            <!-- Theater 1 -->
+            <div class="theater-card">
+                <div class="theater-info">
+                    <h3>PVR: VR Mall, Anna Nagar</h3>
+                    <p><i class="fa-solid fa-location-dot"></i> Chennai | 4.5 kms away</p>
+                    <div class="amenities">
+                        <span><i class="fa-solid fa-burger"></i> F&B</span>
+                        <span><i class="fa-solid fa-wheelchair"></i> Wheelchair</span>
+                        <span><i class="fa-solid fa-ticket"></i> M-Ticket</span>
+                    </div>
+                </div>
+                <div class="showtimes">
+                    <button class="time-btn" onclick="bookSeat('PVR VR Mall', '10:30 AM', '190')">
+                        10:30 AM <small>₹190.00</small>
+                    </button>
+                    <button class="time-btn fast-filling" onclick="bookSeat('PVR VR Mall', '01:45 PM', '190')">
+                        01:45 PM <small>₹190.00</small>
+                    </button>
+                    <button class="time-btn" onclick="bookSeat('PVR VR Mall', '06:15 PM', '250')">
+                        06:15 PM <small>₹250.00</small>
+                    </button>
+                    <button class="time-btn" onclick="bookSeat('PVR VR Mall', '10:00 PM', '250')">
+                        10:00 PM <small>₹250.00</small>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Theater 2 -->
+            <div class="theater-card">
+                <div class="theater-info">
+                    <h3>Sathyam Cinemas: Royapettah</h3>
+                    <p><i class="fa-solid fa-location-dot"></i> Chennai | 8.2 kms away</p>
+                    <div class="amenities">
+                        <span><i class="fa-solid fa-burger"></i> F&B</span>
+                        <span style="color: var(--primary-color);"><i class="fa-solid fa-glasses"></i> IMAX 3D</span>
+                    </div>
+                </div>
+                <div class="showtimes">
+                    <button class="time-btn" onclick="bookSeat('Sathyam Cinemas', '09:00 AM', '350')">
+                        09:00 AM <small>₹350.00</small>
+                    </button>
+                    <button class="time-btn fast-filling" onclick="bookSeat('Sathyam Cinemas', '12:30 PM', '350')">
+                        12:30 PM <small>₹350.00</small>
+                    </button>
+                    <button class="time-btn" onclick="bookSeat('Sathyam Cinemas', '04:00 PM', '400')">
+                        04:00 PM <small>₹400.00</small>
+                    </button>
+                </div>
+            </div>
+
+             <!-- Theater 3 -->
+             <div class="theater-card">
+                <div class="theater-info">
+                    <h3>AGS Cinemas: T Nagar</h3>
+                    <p><i class="fa-solid fa-location-dot"></i> Chennai | 6.1 kms away</p>
+                    <div class="amenities">
+                        <span><i class="fa-solid fa-burger"></i> F&B</span>
+                    </div>
+                </div>
+                <div class="showtimes">
+                    <button class="time-btn" onclick="bookSeat('AGS Cinemas', '11:15 AM', '150')">
+                        11:15 AM <small>₹150.00</small>
+                    </button>
+                    <button class="time-btn" onclick="bookSeat('AGS Cinemas', '03:45 PM', '150')">
+                        03:45 PM <small>₹150.00</small>
+                    </button>
+                    <button class="time-btn" onclick="bookSeat('AGS Cinemas', '07:20 PM', '200')">
+                        07:20 PM <small>₹200.00</small>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: rgba(0,0,0,0.5); padding: 20px; text-align: center; border-top: 1px solid var(--glass-border); margin-top: 50px;">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">&copy; 2026 CineVerse Booking System.</p>
+    </footer>
+
+    <script>
+        // Update Location based on sessionStorage
+        document.addEventListener('DOMContentLoaded', () => {
+            const loc = sessionStorage.getItem('userLocation');
+            if(loc) {
+                document.getElementById('locationDisplay').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${loc}`;
+                // Update theater locations dynamically (Simulation)
+                const pElements = document.querySelectorAll('.theater-info p');
+                pElements.forEach(p => {
+                    p.innerHTML = p.innerHTML.replace('Chennai', loc);
+                });
+            }
+
+            // Date Card Selection
+            const dateCards = document.querySelectorAll('.date-card');
+            dateCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    dateCards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                });
+            });
+        });
+
+        function bookSeat(theater, time, price) {
+            // Save selection to sessionStorage to pass to next page
+            sessionStorage.setItem('booking_movie', document.getElementById('movieTitle').innerText);
+            sessionStorage.setItem('booking_theater', theater);
+            sessionStorage.setItem('booking_time', time);
+            sessionStorage.setItem('booking_price', price);
+            
+            // Redirect to seat booking page
+            window.location.href = 'seat-booking.html';
+        }
+    </script>
+</body>
+</html>
